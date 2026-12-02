@@ -3,178 +3,178 @@ import copy
 
 
 class DeliveryAddress:
-    def __init__(self, city, street, building_number):
-        self.city = city
-        self.street = street
-        self.building_number = building_number
+    def __init__(self, town, lane, door_no):
+        self.town = town
+        self.lane = lane
+        self.door_no = door_no
 
     def get_full_address(self):
-        return f"{self.building_number} {self.street}, {self.city}"
+        return f"{self.door_no} {self.lane}, {self.town}"
 
 
 class Shipment:
-    def __init__(self, tracking_code, description, weight, delivery_fee, destination):
+    def __init__(self, parcel_tag, blurb, heft, toll, drop_point):
         # private fields
-        self.__tracking_code = tracking_code
-        self.__description = ""
-        self.__weight = 0
-        self.__delivery_fee = 0
+        self.__parcel_tag = parcel_tag
+        self.__blurb = ""
+        self.__heft = 0
+        self.__toll = 0
         # public property
-        self.destination = destination
+        self.drop_point = drop_point
         # use the setters so the validation is applied
-        self.set_description(description)
-        self.set_weight(weight)
-        self.update_delivery_fee(delivery_fee)
+        self.set_description(blurb)
+        self.set_weight(heft)
+        self.update_delivery_fee(toll)
 
     # TrackingCode: read-only (getter only)
     def get_tracking_code(self):
-        return self.__tracking_code
+        return self.__parcel_tag
 
     # Description: getter + setter with validation
     def get_description(self):
-        return self.__description
+        return self.__blurb
 
-    def set_description(self, description):
-        if len(description) > 0:
-            self.__description = description
+    def set_description(self, new_blurb):
+        if len(new_blurb) > 0:
+            self.__blurb = new_blurb
         else:
             print("Invalid description")
 
     # Weight: getter + setter with validation
     def get_weight(self):
-        return self.__weight
+        return self.__heft
 
-    def set_weight(self, weight):
-        if weight > 0:
-            self.__weight = weight
+    def set_weight(self, new_heft):
+        if new_heft > 0:
+            self.__heft = new_heft
         else:
             print("Invalid weight")
 
     # DeliveryFee: public getter, private setter
     def get_delivery_fee(self):
-        return self.__delivery_fee
+        return self.__toll
 
-    def __set_delivery_fee(self, fee):
-        self.__delivery_fee = fee
+    def __stamp_toll(self, amount):
+        self.__toll = amount
 
     # EstimatedCost: calculated = DeliveryFee + (Weight * 5)
     def get_estimated_cost(self):
-        return self.__delivery_fee + (self.__weight * 5)
+        return self.__toll + (self.__heft * 5)
 
     # updates the fee only when newFee > 0
-    def update_delivery_fee(self, new_fee):
-        if new_fee > 0:
-            self.__set_delivery_fee(new_fee)
+    def update_delivery_fee(self, fresh_toll):
+        if fresh_toll > 0:
+            self.__stamp_toll(fresh_toll)
         else:
             print("Invalid fee")
 
     def print_shipment(self):
-        print("Tracking Code:", self.__tracking_code)
-        print("Description:", self.__description)
-        print("Weight:", self.__weight, "KG")
-        print("Delivery Fee:", self.__delivery_fee, "EGP")
-        print("Destination:", self.destination.get_full_address())
+        print("Tracking Code:", self.__parcel_tag)
+        print("Description:", self.__blurb)
+        print("Weight:", self.__heft, "KG")
+        print("Delivery Fee:", self.__toll, "EGP")
+        print("Destination:", self.drop_point.get_full_address())
         print("Estimated Cost:", self.get_estimated_cost(), "EGP")
 
 
 class DeliveryCenter:
     def __init__(self):
         # up to 10 shipments
-        self.__shipments = [None] * 10
+        self.__bays = [None] * 10
 
     # indexer (get): returns None if the index is invalid
-    def __getitem__(self, index):
-        if index < 0 or index >= 10:
+    def __getitem__(self, pos):
+        if pos < 0 or pos >= 10:
             return None
-        return self.__shipments[index]
+        return self.__bays[pos]
 
     # indexer (set): does nothing if the index is invalid
-    def __setitem__(self, index, shipment):
-        if index < 0 or index >= 10:
+    def __setitem__(self, pos, pkg):
+        if pos < 0 or pos >= 10:
             return
-        self.__shipments[index] = shipment
+        self.__bays[pos] = pkg
 
     # adds the shipment to the first available position
-    def add_shipment(self, shipment):
-        for i in range(10):
-            if self.__shipments[i] is None:
-                self.__shipments[i] = shipment
+    def add_shipment(self, pkg):
+        for k in range(10):
+            if self.__bays[k] is None:
+                self.__bays[k] = pkg
                 return True
         return False
 
 
 # Input functions
-def input_string(message):
-    text = input(message)
-    while len(text) == 0:
+def ask_words(prompt_msg):
+    reply = input(prompt_msg)
+    while len(reply) == 0:
         print("Value cannot be empty")
-        text = input(message)
-    return text
+        reply = input(prompt_msg)
+    return reply
 
 
-def input_positive_int(message):
-    number = int(input(message))
-    while number <= 0:
+def ask_positive_whole(prompt_msg):
+    figure = int(input(prompt_msg))
+    while figure <= 0:
         print("Value must be greater than 0")
-        number = int(input(message))
-    return number
+        figure = int(input(prompt_msg))
+    return figure
 
 
 # main
 def main():
     # a. Create a DeliveryCenter
-    center = DeliveryCenter()
+    hub = DeliveryCenter()
 
     # b + c. Read 3 shipments, create each one and add it to the center
-    for i in range(1, 4):
-        print(f"Enter Shipment {i} Data")
-        code = input_string("Tracking Code: ")
-        description = input_string("Description: ")
-        weight = input_positive_int("Weight: ")
-        fee = input_positive_int("Delivery Fee: ")
-        city = input_string("City: ")
-        street = input_string("Street: ")
-        building = input_positive_int("Building Number: ")
+    for round_no in range(1, 4):
+        print(f"Enter Shipment {round_no} Data")
+        tag_in = ask_words("Tracking Code: ")
+        blurb_in = ask_words("Description: ")
+        heft_in = ask_positive_whole("Weight: ")
+        toll_in = ask_positive_whole("Delivery Fee: ")
+        town_in = ask_words("City: ")
+        lane_in = ask_words("Street: ")
+        door_in = ask_positive_whole("Building Number: ")
 
-        address = DeliveryAddress(city, street, building)
-        shipment = Shipment(code, description, weight, fee, address)
+        spot = DeliveryAddress(town_in, lane_in, door_in)
+        crate = Shipment(tag_in, blurb_in, heft_in, toll_in, spot)
 
-        if center.add_shipment(shipment):
+        if hub.add_shipment(crate):
             print("\nShipment added successfully.\n")
         else:
             print("\nDelivery center is full.\n")
 
     # d. Print the three shipments using the indexer
     print("--- All Shipments ---")
-    for i in range(3):
-        center[i].print_shipment()
+    for k in range(3):
+        hub[k].print_shipment()
         print()
 
     # e. Ask for a tracking code
-    search_code = input("Enter a tracking code to search: ")
+    needle = input("Enter a tracking code to search: ")
 
     # f. Print the shipment if found, otherwise "Shipment not found."
-    found = None
-    for i in range(10):
-        s = center[i]
-        if s is not None and s.get_tracking_code() == search_code:
-            found = s
+    catch = None
+    for k in range(10):
+        peek = hub[k]
+        if peek is not None and peek.get_tracking_code() == needle:
+            catch = peek
             break
 
-    if found is not None:
-        print("Shipment found:", found.get_tracking_code(), "-", found.get_description())
+    if catch is not None:
+        print("Shipment found:", catch.get_tracking_code(), "-", catch.get_description())
     else:
         print("Shipment not found.")
 
     # g. DeliveryAddress copy behavior
     print("\n--- DeliveryAddress Copy ---")
-    address1 = DeliveryAddress("Cairo", "Tahrir Street", 15)
-    address2 = copy.copy(address1)  # real copy (a new object with the same values)
-    address2.city = "Alexandria"
-    address2.street = "Corniche Street"
-    address2.building_number = 99
-    print("Original:", address1.get_full_address())
-    print("Copy:", address2.get_full_address())
+    twin_a = DeliveryAddress("Cairo", "Tahrir Street", 15)
+    twin_b = copy.copy(twin_a)  # real copy (a new object with the same values)
+    twin_b.town = "Alexandria"
+    twin_b.lane = "Corniche Street"
+    twin_b.door_no = 99
+    print("Original:", twin_a.get_full_address())
+    print("Copy:", twin_b.get_full_address())
 
 
 main()
